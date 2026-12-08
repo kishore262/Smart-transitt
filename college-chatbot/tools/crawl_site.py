@@ -36,6 +36,7 @@ SKIP_PATH = re.compile(r"/(wp-admin|wp-json|wp-login|feed|comments|xmlrpc|tag|au
 PDF_MAX_BYTES = 15 * 1024 * 1024
 PDF_MAX_PAGES = 40
 CHUNK_WORDS = 150
+MIN_CHUNK_WORDS = 40
 
 
 class Extractor(HTMLParser):
@@ -105,7 +106,7 @@ def norm_url(href: str, base: str) -> str | None:
     if SKIP_EXT.search(p.path) or SKIP_PATH.search(u):
         return None
     path = p.path or "/"
-    if not path.lower().endswith(".pdf") and not path.endswith("/"):
+    if not re.search(r"\.(pdf|html?|php)$", path, re.I) and not path.endswith("/"):
         path += "/"
     return urllib.parse.urlunparse(("https", HOST, path, "", "", ""))
 
@@ -147,7 +148,7 @@ def chunk(lines: list[str], words=CHUNK_WORDS) -> list[str]:
     chunks, cur, n = [], [], 0
     for ln in lines:
         w = len(ln.split())
-        if cur and n + w > words:
+        if cur and n + w > words and n >= MIN_CHUNK_WORDS:  # never cut off a tiny fragment on its own
             chunks.append(" ".join(cur))
             # keep one line of overlap so facts split across a boundary stay findable
             cur, n = cur[-1:], len(cur[-1].split())
@@ -156,6 +157,19 @@ def chunk(lines: list[str], words=CHUNK_WORDS) -> list[str]:
     if cur and (n > 8 or not chunks):
         chunks.append(" ".join(cur))
     return chunks
+
+
+def merge_small(passages: list[dict], min_words: int = MIN_CHUNK_WORDS) -> list[dict]:
+    """Join a too-short passage onto the next passage from the same URL."""
+    out = []
+    for p in passages:
+        if out and out[-1]["url"] == p["url"] and len(out[-1]["text"].split()) < min_words:
+            out[-1] = {**out[-1], "text": out[-1]["text"] + " " + p["text"]}
+        else:
+            out.append(dict(p))
+    for i, p in enumerate(out):
+        p["id"] = f"p{i}"
+    return out
 
 
 def clean_title(t: str) -> str:
@@ -244,6 +258,7 @@ def main():
             passages.append({"id": f"p{len(passages)}", "url": url, "title": d["title"],
                              "kind": "pdf" if url in pdfs else "page", "part": i + 1, "text": text})
 
+    passages = merge_small(passages)
     OUT.write_text(json.dumps({"site": SITE, "crawled_on": date.today().isoformat(),
                                "pages": len(pages), "pdfs": len(pdfs), "passages": passages},
                               ensure_ascii=False, indent=0), encoding="utf-8")

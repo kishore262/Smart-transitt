@@ -86,24 +86,34 @@ aside{display:grid;gap:12px;align-content:start}
 {
 const KB = /*KB*/;
 const STOP = new Set("a an the is are was were be been am i me my we our you your it its of in on at to for from by with and or not no do does did can could would should will shall may might what which who whom whose how when why this that these those there here about tell please give show any some much many there's whats what's ok hi hello hey kindly want know need get have has had also if so than then just".split(" "));
-const SYN = {canteen:"cafeteria",cafetaria:"cafeteria",eapcet:"eamcet",counseling:"counselling",bus:"transport",buses:"transport",csm:"aiml",fees:"fee",hostels:"hostel",placed:"placement",placements:"placement",salary:"package",lpa:"package",seats:"intake",seat:"intake",branches:"branch",courses:"course",programmes:"program",programme:"program",programs:"program"};
+const SYN = {head:"hod",hods:"hod",canteen:"cafeteria",cafetaria:"cafeteria",eapcet:"eamcet",counseling:"counselling",bus:"transport",buses:"transport",csm:"aiml",fees:"fee",hostels:"hostel",placed:"placement",placements:"placement",salary:"package",lpa:"package",seats:"intake",seat:"intake",branches:"branch",courses:"course",programmes:"program",programme:"program",programs:"program"};
 const stem = t => { for (const s of ["ing","ies","es","s"]) if (t.length > 4 && t.endsWith(s)) return t.slice(0, -s.length) + (s === "ies" ? "y" : ""); return t; };
-const tok = s => (s.toLowerCase().match(/[a-z0-9][a-z0-9.&+-]*/g) || []).map(t => t.replace(/^[.-]+|[.-]+$/g, "").replace("b.tech","btech").replace("m.tech","mtech").replace("ph.d","phd"))
+const tok = s => (s.replace(/\bIT\b/g, " itdept ").replace(/\b(of|in|for|dept|department|branch|hod)\s+it\b/gi, "$1 itdept").toLowerCase().match(/[a-z0-9][a-z0-9.&+-]*/g) || []).map(t => t.replace(/^[.-]+|[.-]+$/g, "").replace("b.tech","btech").replace("m.tech","mtech").replace("ph.d","phd"))
   .filter(t => t && !STOP.has(t)).map(t => stem(SYN[t] || t));
-const count = a => a.reduce((m, t) => (m[t] = (m[t] || 0) + 1, m), {});
-let docs = [], vecs = [], df = {};
+const dict = () => Object.create(null);  // no prototype: words like "constructor" are ordinary keys
+const count = a => a.reduce((m, t) => (m[t] = (m[t] || 0) + 1, m), dict());
+let docs = [], vecs = [], tvecs = [], df = dict();
 const idf = t => Math.log((1 + docs.length) / (1 + (df[t] || 0))) + 1;
-const weigh = tf => { const v = {}; let n = 0; for (const [t, c] of Object.entries(tf)) { v[t] = (1 + Math.log(c)) * (df[t] ? idf(t) : 0); n += v[t] ** 2; } n = Math.sqrt(n) || 1; for (const t in v) v[t] /= n; return v; };
+const weigh = tf => { const v = dict(); let n = 0; for (const [t, c] of Object.entries(tf)) { v[t] = (1 + Math.log(c)) * (df[t] ? idf(t) : 0); n += v[t] ** 2; } n = Math.sqrt(n) || 1; for (const t in v) v[t] /= n; return v; };
 function buildIndex(list) {
-  docs = list; df = {};
+  docs = list; df = dict();
   const tfs = docs.map(d => count(tok([d.topic, d.topic, ...(d.questions || []), ...(d.questions || []), ...(d.keywords || []), ...(d.keywords || []), ...(d.keywords || []), d.answer].join(" "))));
   tfs.forEach(tf => Object.keys(tf).forEach(t => df[t] = (df[t] || 0) + 1));
   vecs = tfs.map(weigh);
+  // title field (topic, address words, sample questions) scored separately, as in the Flask app
+  tvecs = docs.map(d => weigh(count(tok([d.topic, ...(d.keywords || []), ...(d.questions || [])].join(" ")))));
 }
 const CURATED = KB.entries.map(e => ({...e, kind: "curated"}));
 buildIndex(CURATED);
-const search = (q, kind, k = 3) => { const qv = weigh(count(tok(q))); return docs.map((d, i) => d.kind !== kind ? null : {d, s: Object.entries(qv).reduce((a, [t, w]) => a + w * (vecs[i][t] || 0), 0)})
-  .filter(h => h && h.s > 0).sort((a, b) => b.s - a.s).slice(0, k); };
+const dot = (qv, v) => Object.entries(qv).reduce((a, [t, w]) => a + w * (v[t] || 0), 0);
+const search = (q, kind, k = 3) => { const qv = weigh(count(tok(q)));
+  const hits = []; docs.forEach((d, i) => { if (d.kind !== kind) return; const s = .35 * dot(qv, tvecs[i]) + .65 * dot(qv, vecs[i]); if (s > 0) hits.push({d, s, i}); });
+  hits.sort((a, b) => b.s - a.s); const top = hits.slice(0, Math.max(k, 10));
+  if (kind === "web" && top.length) { // lead with the page's opening passage if it matched nearly as well
+    const same = top.filter(h => h.d.source === top[0].d.source && h.s >= .8 * top[0].s), first = same.reduce((a, b) => b.i < a.i ? b : a);
+    return [first, ...top.filter(h => h !== first)].slice(0, k); }
+  return top.slice(0, k); };
+window.bvrithSearch = (q, kind) => search(q, kind, 5).map(h => [h.s.toFixed(3), h.d.topic, h.i]);  // for testing
 const excerpt = (text, q, limit = 550) => { if (text.length <= limit) return text;
   const ss = text.split(/(?<=[.!?])\s+|\s\|\s/).filter(Boolean), qs = new Set(tok(q)); if (ss.length < 2) return text.slice(0, limit) + "…";
   let b = 0, bs = -1; ss.forEach((x, i) => { const n = tok(x).filter(t => qs.has(t)).length; if (n > bs) { bs = n; b = i; } });
@@ -113,7 +123,7 @@ const excerpt = (text, q, limit = 550) => { if (text.length <= limit) return tex
   return (lo > 0 ? "… " : "") + out + (hi < ss.length - 1 ? " …" : ""); };
 let CORPUS_INFO = null;
 fetch("corpus.json").then(r => r.ok ? r.json() : null).then(c => { if (!c) return;
-  CORPUS_INFO = c; buildIndex(CURATED.concat(c.passages.map(p => ({topic: p.t, answer: p.x, source: p.u, kind: "web"}))));
+  CORPUS_INFO = c; buildIndex(CURATED.concat(c.passages.map(p => ({topic: p.t, answer: p.x, source: p.u, keywords: (p.k || "").split(" ").filter(Boolean), kind: "web"}))));
   document.getElementById("cov").textContent = `Knowledge: the whole college website, ${c.pages} pages and ${c.pdfs} PDF documents read on ${c.crawled_on}, plus hand-checked answers.`;
 }).catch(() => {});
 
@@ -150,7 +160,7 @@ const RULES = [
   ["thanks", /^\s*(thanks|thank you|thx)\b/],
   ["ticket", /\b(raise|create|open|file|submit|lodge)\b.*\b(ticket|complaint|request|grievance|leave)\b|\bapply\b.*\b(leave|bonafide|certificate)\b/],
   ["mytix", /\b(my|status of( my)?)\s+(tickets?|requests?|complaints?)\b/],
-  ["att", /\battendance\b|\bbunk|\bskip\b.*\bclass|\bclasses? (can i )?(miss|skip)/],
+  ["att", /\b(my|i|me|am i)\b.*\battendance\b|\battendance\b.*\b(my|i|me)\b|^\s*attendance\s*\??$|\bbunk|\bskip\b.*\bclass|\bclasses? (can i )?(miss|skip)/],
   ["res", /\b(cgpa|sgpa|gpa)\b|\b(my|i|me)\b.*\b(grades?|marks|results?|scores?)\b/],
   ["tt", /\b(time ?table|schedule|classes?|periods?)\b.*\b(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|week)\b|\b(today|tomorrow)'?s? (classes|timetable|schedule)\b|\bnext (class|period)\b|\bmy (time ?table|classes)\b/],
   ["asg", /\b(assignments?|deadlines?|submissions?|homework)\b/],
@@ -226,7 +236,7 @@ async function send(q) {
       } catch (e) { m.remove(); if (e.code === "not_granted") { sample = null; setAI(); } }
     }
     if (ct >= .18 && (wt < .2 || ct >= .75 * wt)) { let a = cur[0].d.answer; if (cur[1] && cur[1].s >= .8 * ct) a += `\n\nRelated: you can also ask about *${cur[1].d.topic.toLowerCase()}*.`;
-      add("b", a, `<span class="tag">Knowledge base</span> Sources: ${srcLinks(cur.slice(0, 1))}`); }
+      add("b", a, `<span class="tag">Knowledge base</span> Sources: ${srcLinks(cur.slice(0, 1).concat(wt >= .2 ? web.slice(0, 1) : []))}`); }
     else if (wt >= .2) add("b", `From the college website (*${web[0].d.topic}*):\n\n${excerpt(web[0].d.answer, q)}`, `<span class="tag">College website</span> Source: ${srcLinks(web.slice(0, 1))}`);
     else add("b", "Sorry, I couldn't find that on the college website. Please call the college office at +91 40 4241 7773 or visit bvrithyderabad.edu.in, or say: raise a request: your question.");
   } finally { busy = false; }

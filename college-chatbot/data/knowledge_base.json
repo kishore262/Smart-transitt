@@ -260,7 +260,6 @@
         "is there college bus",
         "bus routes",
         "transport facility",
-        "bus from miyapur",
         "who is the transport incharge"
       ],
       "keywords": [
@@ -287,7 +286,8 @@
         "bus from attapur",
         "bus from gachibowli",
         "bus from kondapur",
-        "bus from hafeezpet"
+        "bus from hafeezpet",
+        "bus from miyapur"
       ],
       "keywords": [
         "attapur",
@@ -521,9 +521,7 @@
       ],
       "keywords": [
         "principal",
-        "head",
-        "sunitha",
-        "director"
+        "sunitha"
       ],
       "answer": "Dr. K. V. N. Sunitha has been Founder Principal of BVRITH since August 2012. She holds a B.Tech in ECE (ANU), an M.Tech in CS (REC Warangal) and a Ph.D in CSE (JNTU Hyderabad, 2006), with 30+ years of teaching experience. She has guided 20 Ph.D scholars, authored 5 textbooks and published 185+ papers and 7 patents. Her awards include ISTE's Best Engineering College Principal in Telangana (2019) and CSI's Distinguished Principal Award (2017).",
       "source": "https://bvrithyderabad.edu.in/principal/"
@@ -623,7 +621,7 @@
       "keywords": [
         "information",
         "technology",
-        "it"
+        "itdept"
       ],
       "answer": "The B.Tech Information Technology programme is a four-year degree with an occupancy of 120 seats, covering IT networks, software development and information security. Recruiters for IT students include ADP, Capgemini, CSC, Cognizant and Accenture. IT is not listed in the current intake table, so please check with the admissions office whether it is open for new admissions this year.",
       "source": "https://bvrithyderabad.edu.in/under-graduate/information-technology/"

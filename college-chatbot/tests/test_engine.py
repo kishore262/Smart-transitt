@@ -51,6 +51,8 @@ def test_retrieval_top_hit(env, question, expected_id):
     ("hello", "greeting"),
     ("fee structure", None),       # general -> knowledge base
     ("naac grade", None),          # 'grade' alone is not a personal question
+    ("what is the R22 attendance requirement", None),  # a rules question, not the student's own
+    ("attendance", "attendance"),
 ])
 def test_intent_detection(text, intent):
     assert intents.detect(text) == intent
@@ -122,7 +124,7 @@ def test_llm_receives_grounding_and_student_context(env):
     r = engine.ask("tell me about hostel safety", user)
     assert r.source == "claude" and r.answer == "LLM says hi"
     q, passages, student, history = fake.calls[-1]
-    assert passages[0]["topic"] in ("Hostel", "Campus security and safety")
+    assert {"Hostel", "Campus security and safety"} & {p["topic"] for p in passages}
     assert "23WH1A0501" in student
 
 
@@ -148,3 +150,11 @@ def test_excerpt_centres_on_relevant_sentence():
     text += " The hostel mess serves breakfast at 7:30 AM. " + text
     out = excerpt(text, "hostel breakfast time", limit=200)
     assert "breakfast at 7:30" in out and len(out) <= 210
+
+
+def test_web_labels_use_department_from_address():
+    from chatbot.engine import url_words, web_label
+    u = "https://bvrithyderabad.edu.in/electronics-and-communication-engineering/about-hod/"
+    assert web_label(u, "About HOD") == "ECE · About HOD"
+    assert "ece" in url_words(u) and "hod" in url_words(u)
+    assert url_words("https://bvrithyderabad.edu.in/wp-content/uploads/2025/07/x.pdf") == []

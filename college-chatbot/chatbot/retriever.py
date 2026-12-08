@@ -18,7 +18,7 @@ SYNONYMS = {
     "bus": "transport", "buses": "transport", "csm": "aiml", "fees": "fee", "hostels": "hostel",
     "placed": "placement", "placements": "placement", "salary": "package", "lpa": "package",
     "seats": "intake", "seat": "intake", "branches": "branch", "courses": "course",
-    "programmes": "program", "programme": "program", "programs": "program",
+    "programmes": "program", "programme": "program", "programs": "program", "head": "hod", "hods": "hod",
 }
 
 
@@ -30,6 +30,9 @@ def _stem(tok: str) -> str:
 
 
 def tokenize(text: str) -> list[str]:
+    # "IT" the department, not the pronoun: capitalised, or right after of/in/for/dept/branch/hod.
+    text = re.sub(r"\bIT\b", " itdept ", text)
+    text = re.sub(r"\b(of|in|for|dept|department|branch|hod)\s+it\b", r"\1 itdept", text, flags=re.I)
     toks = re.findall(r"[a-z0-9][a-z0-9.&+-]*", text.lower())
     out = []
     for t in toks:
@@ -40,6 +43,9 @@ def tokenize(text: str) -> list[str]:
         t = SYNONYMS.get(t, t)
         out.append(_stem(t))
     return out
+
+
+TITLE_WEIGHT = 0.35  # share of the score from the title field
 
 
 @dataclass
@@ -70,12 +76,16 @@ class Retriever:
 
     def _build(self) -> None:
         self.tfs = [Counter(tokenize(d.index_text())) for d in self.docs]
+        # A short "title field" (topic, address words, curated questions) scored separately, so that
+        # what a page is *about* counts, not just how often a word appears in its body.
+        title_tfs = [Counter(tokenize(" ".join([d.topic] + d.keywords + d.questions))) for d in self.docs]
         n = len(self.docs)
         df = Counter()
         for tf in self.tfs:
             df.update(tf.keys())
         self.idf = {t: math.log((1 + n) / (1 + c)) + 1 for t, c in df.items()}
         self.vecs = [self._weigh(tf) for tf in self.tfs]
+        self.title_vecs = [self._weigh(tf) for tf in title_tfs]
 
     def _weigh(self, tf: Counter) -> dict[str, float]:
         vec = {t: (1 + math.log(c)) * self.idf.get(t, 0.0) for t, c in tf.items()}
@@ -85,10 +95,12 @@ class Retriever:
     def search(self, query: str, k: int = 3, kind: str | None = None) -> list[Hit]:
         q = self._weigh(Counter(tokenize(query)))
         hits = []
-        for doc, vec in zip(self.docs, self.vecs):
+        for doc, vec, tvec in zip(self.docs, self.vecs, self.title_vecs):
             if kind and doc.kind != kind:
                 continue
-            s = sum(w * vec.get(t, 0.0) for t, w in q.items())
+            body = sum(w * vec.get(t, 0.0) for t, w in q.items())
+            title = sum(w * tvec.get(t, 0.0) for t, w in q.items())
+            s = TITLE_WEIGHT * title + (1 - TITLE_WEIGHT) * body
             if s > 0:
                 hits.append(Hit(doc, s))
         hits.sort(key=lambda h: h.score, reverse=True)

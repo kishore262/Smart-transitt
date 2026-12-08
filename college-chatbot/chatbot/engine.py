@@ -41,8 +41,42 @@ def load_corpus_docs(path: str | None = None) -> list[Doc]:
         return []
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
-    return [Doc(id=p["id"], topic=p["title"], answer=p["text"], source=p["url"], kind="web")
-            for p in data.get("passages", [])]
+    from html import unescape
+    return [Doc(id=p["id"], topic=web_label(p["url"], unescape(p["title"])), answer=unescape(p["text"]),
+                source=p["url"], kind="web",
+                keywords=url_words(p["url"])) for p in data.get("passages", [])]
+
+
+DEPT_SHORT = {
+    "computer-science-engineering": "CSE", "computer-science-and-engineering": "CSE",
+    "cse-artificial-intelligence-and-machine-learning": "CSE (AI&ML)", "information-technology": "IT",
+    "electronics-and-communication-engineering": "ECE", "electrical-and-electronics-engineering": "EEE",
+    "basic-sciences-and-humanities": "BS&H",
+}
+
+
+DEPT_ALIASES = {"IT": ["itdept"], "CSE (AI&ML)": ["aiml", "csm", "ai", "ml"], "BS&H": ["bs&h", "bsh"]}
+
+
+def url_words(url: str) -> list[str]:
+    """Words from a page's address, e.g. .../electronics-and-communication-engineering/about-hod/."""
+    import re
+    path = url.split("://", 1)[-1].split("/", 1)[-1]
+    if path.startswith("wp-content/"):
+        return []
+    words = re.split(r"[-_/.]+", path.lower())
+    for seg, short in DEPT_SHORT.items():
+        if seg in path:
+            words += DEPT_ALIASES.get(short, [short.lower().split()[0]])
+    return [w for w in words if w and not w.isdigit() and w not in ("html", "php")]
+
+
+def web_label(url: str, title: str) -> str:
+    """Readable topic, prefixed with the department when the address shows one ("ECE · About HOD")."""
+    for seg, short in DEPT_SHORT.items():
+        if f"/{seg}/" in url and short.lower() not in title.lower():
+            return f"{short} · {title}"
+    return title
 
 
 def excerpt(text: str, question: str, limit: int = 550) -> str:
@@ -84,6 +118,17 @@ def load_kb_docs(conn=None) -> list[Doc]:
     return docs
 
 
+def _prefer_page_opening(hits):
+    """If the best page also matched through its first passage (which usually names the person or
+    states the main fact), lead with that passage."""
+    if not hits:
+        return hits
+    top = hits[0]
+    same = [h for h in hits if h.doc.source == top.doc.source and h.score >= 0.8 * top.score]
+    first = min(same, key=lambda h: int(h.doc.id.lstrip("p") or 0) if h.doc.id.lstrip("p").isdigit() else 0)
+    return [first] + [h for h in hits if h is not first]
+
+
 def _refs(hits) -> list[dict]:
     seen, out = set(), []
     for h in hits:
@@ -116,7 +161,7 @@ class ChatEngine:
                 return self._log(user, question, Reply(ans, intent, 1.0, "records", []))
 
         curated = self.retriever.search(question, k=3, kind="curated")
-        web = self.retriever.search(question, k=4, kind="web")
+        web = _prefer_page_opening(self.retriever.search(question, k=10, kind="web"))[:4]
         c_top = curated[0].score if curated else 0.0
         w_top = web[0].score if web else 0.0
         top = max(c_top, w_top)
@@ -140,8 +185,9 @@ class ChatEngine:
             ans = best.answer
             if len(curated) > 1 and curated[1].score >= 0.8 * c_top:
                 ans += f"\n\nRelated: you can also ask about *{curated[1].doc.topic.lower()}*."
+            more = web[:1] if w_top >= WEB_THRESHOLD else []  # e.g. the syllabus PDF behind a general answer
             return self._log(user, question, Reply(ans, "kb", round(c_top, 3), "knowledge_base",
-                                                   _refs(curated[:1])))
+                                                   _refs(curated[:1] + more)))
         if w_top >= WEB_THRESHOLD:
             best = web[0].doc
             ans = f"From the college website (*{best.topic}*):\n\n{excerpt(best.answer, question)}"

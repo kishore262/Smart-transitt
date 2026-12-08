@@ -13,7 +13,8 @@ INTENT_PATTERNS: list[tuple[str, str]] = [
     ("ticket", r"\b(raise|create|open|file|submit|lodge)\b.*\b(ticket|complaint|request|grievance|leave)\b"
                r"|\b(apply|applying)\b.*\b(leave|bonafide|certificate)\b"),
     ("my_tickets", r"\b(my|status of( my)?)\s+(tickets?|requests?|complaints?)\b"),
-    ("attendance", r"\b(my )?attendance\b|\bbunk|\bskip\b.*\bclass|\bclasses? (can i )?(miss|skip)"),
+    ("attendance", r"\b(my|i|me|am i)\b.*\battendance\b|\battendance\b.*\b(my|i|me)\b|^\s*attendance\s*\??$"
+                   r"|\bbunk|\bskip\b.*\bclass|\bclasses? (can i )?(miss|skip)"),
     ("results", r"\b(cgpa|sgpa|gpa)\b|\b(my|i|me)\b.*\b(grades?|marks|results?|scores?)\b"),
     ("timetable", r"\b(time ?table|schedule|classes?|periods?)\b.*\b(today|tomorrow|monday|tuesday|wednesday|"
                   r"thursday|friday|saturday|week|next)\b|\b(today|tomorrow)'?s? (classes|timetable|schedule)\b"
