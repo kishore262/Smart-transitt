@@ -2,7 +2,8 @@ import pytest
 
 import db
 from chatbot import intents
-from chatbot.engine import ChatEngine
+from chatbot import engine as engine_mod
+from chatbot.engine import ChatEngine, excerpt
 from chatbot.retriever import tokenize
 
 
@@ -31,7 +32,7 @@ def env():
 ])
 def test_retrieval_top_hit(env, question, expected_id):
     _, engine, _ = env
-    hits = engine.retriever.search(question)
+    hits = engine.retriever.search(question, kind="curated")
     assert hits and hits[0].doc.id == expected_id
 
 
@@ -123,3 +124,27 @@ def test_llm_receives_grounding_and_student_context(env):
     q, passages, student, history = fake.calls[-1]
     assert passages[0]["topic"] in ("Hostel", "Campus security and safety")
     assert "23WH1A0501" in student
+
+
+def test_website_passages_answer_when_no_curated_match(env, tmp_path, monkeypatch):
+    import json
+    corpus = tmp_path / "c.json"
+    corpus.write_text(json.dumps({"passages": [
+        {"id": "p0", "url": "https://bvrithyderabad.edu.in/drone-lab/", "title": "Drone Technology Laboratory",
+         "text": "The Drone Technology Laboratory trains students in UAV assembly, flight control and "
+                 "aerial imaging. It has 12 quadcopters and a flight simulator."}]}))
+    monkeypatch.setattr(engine_mod, "CORPUS_PATH", str(corpus))
+    conn, _, user = env
+    e = ChatEngine(conn)
+    r = e.ask("how many quadcopters in the drone lab", user)
+    assert r.source == "website" and "12 quadcopters" in r.answer
+    assert r.references[0]["source"] == "https://bvrithyderabad.edu.in/drone-lab/"
+    # curated answers still win for core questions
+    assert e.ask("what is the eamcet code", user).source == "knowledge_base"
+
+
+def test_excerpt_centres_on_relevant_sentence():
+    text = " ".join(f"Filler sentence number {i} about nothing much." for i in range(30))
+    text += " The hostel mess serves breakfast at 7:30 AM. " + text
+    out = excerpt(text, "hostel breakfast time", limit=200)
+    assert "breakfast at 7:30" in out and len(out) <= 210

@@ -10,7 +10,7 @@ function addMsg(role, text, meta) {
     m.className = "meta";
     const refs = (meta.references || []).filter(r => r.source && r.source.startsWith("http"))
       .map(r => `<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(r.topic)}</a>`).join(" · ");
-    const label = {records: "From your records", claude: "AI answer", knowledge_base: "Knowledge base", none: ""}[meta.source] || "";
+    const label = {records: "From your records", claude: "AI answer", knowledge_base: "Knowledge base", website: "College website", none: ""}[meta.source] || "";
     m.innerHTML = `${label ? `<span class="tag">${label}</span>` : ""}${refs ? " Sources: " + refs : ""}
       <span class="fb"><button data-v="1" title="Helpful">👍</button><button data-v="0" title="Not helpful">👎</button></span>`;
     m.querySelectorAll(".fb button").forEach(b => b.onclick = async () => {

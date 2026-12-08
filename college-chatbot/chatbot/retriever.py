@@ -50,6 +50,7 @@ class Doc:
     source: str = ""
     questions: list[str] = field(default_factory=list)
     keywords: list[str] = field(default_factory=list)
+    kind: str = "curated"     # "curated" (hand-checked KB / admin FAQ) or "web" (crawled site passage)
 
     def index_text(self) -> str:
         # Questions and keywords are weighted by repetition; the answer adds recall.
@@ -81,10 +82,12 @@ class Retriever:
         norm = math.sqrt(sum(v * v for v in vec.values())) or 1.0
         return {t: v / norm for t, v in vec.items()}
 
-    def search(self, query: str, k: int = 3) -> list[Hit]:
+    def search(self, query: str, k: int = 3, kind: str | None = None) -> list[Hit]:
         q = self._weigh(Counter(tokenize(query)))
         hits = []
         for doc, vec in zip(self.docs, self.vecs):
+            if kind and doc.kind != kind:
+                continue
             s = sum(w * vec.get(t, 0.0) for t, w in q.items())
             if s > 0:
                 hits.append(Hit(doc, s))
