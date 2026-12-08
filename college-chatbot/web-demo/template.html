@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BVRITH Smart Assistant</title>
+<meta name="claude:search" content="An AI college help-desk chatbot for a women's engineering college in Hyderabad, with a student dashboard. Students ask about admissions, fees, placements, hostel, buses and the library, or check demo attendance, grades, timetable, deadlines and fee dues, and raise requests. Maroon chat interface with side cards, like a campus helpdesk or student portal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly campus help desk, quick and practical
+   IDEA: a college front-office counter: ask at the window, your file is on the desk beside you
+   PICTURE: the live chat itself, large, with the student's file cards beside it
+   COLOUR and TYPE: college maroon dominant, warm sand support, gold accent; Outfit + Source Sans 3
+   LAYOUT: slim maroon header, chat left (wide), file cards right; stacks to chat then cards under 900px */
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ee,#16100f);--card:light-dark(#fff,#221918);--ink:light-dark(#1d1416,#f3ebe8);
+--muted:light-dark(#6d5f61,#b9a9a8);--line:light-dark(#e7dcd3,#3a2c2b);--brand:#8a1538;--brand2:light-dark(#8a1538,#e0748f);
+--soft:light-dark(#f4e6ea,#3a1d25);--gold:#d9a400;--good:light-dark(#15803d,#4ade80);--bad:light-dark(#b91c1c,#f87171);--warn:light-dark(#b45309,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;margin:0;line-height:1.1}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--brand);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select{font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);width:100%}
+header{background:var(--brand);color:#fff;padding:14px max(4vw,16px);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mark{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#fff;color:var(--brand);font:700 20px Outfit,sans-serif;margin-right:10px;vertical-align:middle}
+header h1{font-size:clamp(20px,3vw,28px);display:inline;vertical-align:middle}
+.ai{font-size:13px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.18);white-space:nowrap}
+.ai.on{background:#16a34a}
+.note{font-size:13px;color:var(--muted);padding:8px max(4vw,16px);border-bottom:1px solid var(--line)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:16px max(4vw,16px);max-width:1320px;margin:0 auto}
+.chat{background:var(--card);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;height:min(78vh,820px)}
+.msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:80%}.m.u{align-self:flex-end}.m.b{align-self:flex-start}
+.bub{padding:10px 14px;border-radius:16px}.u .bub{background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+.b .bub{background:var(--soft);border-bottom-left-radius:4px}.bub p{margin:0 0 6px}.bub p:last-child{margin:0}.bub ul{margin:4px 0;padding-left:20px}
+.meta{font-size:13px;color:var(--muted);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
+.meta a{color:var(--brand2)}
+.tag{padding:0 8px;border-radius:99px;border:1px solid var(--line)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-top:1px solid var(--line)}
+.chips button{flex:none;background:var(--soft);color:var(--brand2);font-weight:600;font-size:14px;min-height:40px;border-radius:99px}
+form.ask{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+aside{display:grid;gap:12px;align-content:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.card h3{font-size:15px;color:var(--muted);margin-bottom:8px}
+.card ul{margin:0;padding-left:18px;font-size:14px}
+.big{font:700 clamp(26px,4vw,34px) Outfit,sans-serif}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 8px}.bar span{display:block;height:100%}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.muted{color:var(--muted)}.sm{font-size:14px}
+.t{display:grid;grid-template-columns:3.6em 1fr;gap:2px 10px;font-size:14px}.t b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.req{display:grid;gap:8px;margin-top:10px}
+.st{font-weight:600;color:var(--warn)}
+.typing .bub{color:var(--muted)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.chat{height:72vh}.m{max-width:94%}}
+@media(prefers-reduced-motion:no-preference){.m{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header>
+  <div><span class="mark">B</span><h1>BVRITH Smart Assistant</h1></div>
+  <span class="ai" id="ai">AI: built-in answers</span>
+</header>
+<p class="note">Unofficial student project, not affiliated with BVRIT HYDERABAD. College facts come from bvrithyderabad.edu.in (collected 8 Dec 2026). The attendance, grades, timetable and fees shown are demo data.</p>
+<main>
+  <section class="chat">
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <form class="ask" id="ask"><input id="q" autocomplete="off" maxlength="1000" placeholder="Ask about BVRITH or your academics…" aria-label="Your question"><button>Send</button></form>
+  </section>
+  <aside>
+    <div class="card"><h3>Demo student</h3><div id="prof"></div></div>
+    <div class="card"><h3>Attendance</h3><div id="att"></div></div>
+    <div class="card"><h3>Today's classes</h3><div id="today"></div></div>
+    <div class="card"><h3>Upcoming deadlines</h3><div id="asg"></div></div>
+    <div class="card"><h3>Results</h3><div id="res"></div></div>
+    <div class="card"><h3>Fees</h3><div id="fee"></div></div>
+    <div class="card"><h3>My requests</h3><div id="tix"></div>
+      <form class="req" id="reqf"><select id="rc" aria-label="Category"><option>general</option><option>leave</option><option>certificate</option><option>academic</option><option>hostel</option><option>transport</option><option>fee</option></select>
+      <input id="rd" required maxlength="500" placeholder="Describe your request" aria-label="Request"><button>Submit request</button></form>
+      <p class="sm muted">Saved only in this browser for the demo.</p></div>
+  </aside>
+</main>
+<script>
+{
+const KB = /*KB*/;
+const STOP = new Set("a an the is are was were be been am i me my we our you your it its of in on at to for from by with and or not no do does did can could would should will shall may might what which who whom whose how when why this that these those there here about tell please give show any some much many there's whats what's ok hi hello hey kindly want know need get have has had also if so than then just".split(" "));
+const SYN = {canteen:"cafeteria",cafetaria:"cafeteria",eapcet:"eamcet",counseling:"counselling",bus:"transport",buses:"transport",csm:"aiml",fees:"fee",hostels:"hostel",placed:"placement",placements:"placement",salary:"package",lpa:"package",seats:"intake",seat:"intake",branches:"branch",courses:"course",programmes:"program",programme:"program",programs:"program"};
+const stem = t => { for (const s of ["ing","ies","es","s"]) if (t.length > 4 && t.endsWith(s)) return t.slice(0, -s.length) + (s === "ies" ? "y" : ""); return t; };
+const tok = s => (s.toLowerCase().match(/[a-z0-9][a-z0-9.&+-]*/g) || []).map(t => t.replace(/^[.-]+|[.-]+$/g, "").replace("b.tech","btech").replace("m.tech","mtech").replace("ph.d","phd"))
+  .filter(t => t && !STOP.has(t)).map(t => stem(SYN[t] || t));
+const count = a => a.reduce((m, t) => (m[t] = (m[t] || 0) + 1, m), {});
+const docs = KB.entries;
+const tfs = docs.map(d => count(tok([d.topic, d.topic, ...d.questions, ...d.questions, ...d.keywords, ...d.keywords, ...d.keywords, d.answer].join(" "))));
+const df = {}; tfs.forEach(tf => Object.keys(tf).forEach(t => df[t] = (df[t] || 0) + 1));
+const idf = t => Math.log((1 + docs.length) / (1 + (df[t] || 0))) + 1;
+const weigh = tf => { const v = {}; let n = 0; for (const [t, c] of Object.entries(tf)) { v[t] = (1 + Math.log(c)) * (df[t] ? idf(t) : 0); n += v[t] ** 2; } n = Math.sqrt(n) || 1; for (const t in v) v[t] /= n; return v; };
+const vecs = tfs.map(weigh);
+const search = q => { const qv = weigh(count(tok(q))); return docs.map((d, i) => ({d, s: Object.entries(qv).reduce((a, [t, w]) => a + w * (vecs[i][t] || 0), 0)}))
+  .filter(h => h.s > 0).sort((a, b) => b.s - a.s).slice(0, 3); };
+
+// ---- demo student data ----
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const inDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+const ME = {name: "Demo Student", roll: "23WH1A0501", branch: "CSE", year: 3, sec: "A", route: 1};
+const ATT = [["Design and Analysis of Algorithms",38,42],["Computer Networks",30,40],["Machine Learning",35,38],["Software Engineering",27,39],["Compiler Design",33,41],["ML Lab",12,14]];
+const SEMS = [{s:3,sg:8.67,g:"Data Structures A+, Discrete Maths A, DLD B+, Java O, DS Lab O"},{s:4,sg:8.21,g:"OS A, DBMS A+, P&S B+, CO A, DBMS Lab O"}];
+const CGPA = 8.44, FEE = {total:128500, paid:100000, due:inDays(20)};
+const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const TIMES = ["09:00","09:50","10:50","11:40","13:20","14:10"];
+const TT = {Monday:["DAA","CN","ML","SE","CD","Library"],Tuesday:["CN","ML","DAA","CD","ML Lab","ML Lab"],Wednesday:["ML","SE","CD","DAA","CN","Sports"],
+  Thursday:["SE","DAA","CN","ML","Mentoring","CD"],Friday:["CD","CN","SE","DAA","Placement Training","Placement Training"],Saturday:["ML","DAA","CN","Club Activity"]};
+const ASG = [["Machine Learning","Regression mini-project",3],["Computer Networks","Socket programming assignment",6],["Compiler Design","LL(1) parser problems",10],["Software Engineering","SRS document",14]].map(([s,t,d]) => ({s, t, due: inDays(d), d}));
+let TIX = []; try { TIX = JSON.parse(localStorage.getItem("bvrith-demo-tix") || "[]"); } catch (e) {}
+const saveTix = () => { try { localStorage.setItem("bvrith-demo-tix", JSON.stringify(TIX)); } catch (e) {} };
+const attSum = () => { const a = ATT.reduce((x, r) => x + r[1], 0), h = ATT.reduce((x, r) => x + r[2], 0); return {a, h, p: Math.round(1000 * a / h) / 10}; };
+const need = (a, h) => a / h >= .75 ? 0 : Math.ceil((.75 * h - a) / .25);
+const canSkip = (a, h) => Math.max(0, Math.floor((a - .75 * h) / .75));
+const rupee = n => "₹" + n.toLocaleString("en-IN");
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md = text => { let h = "", list = false; for (let l of esc(text).split("\n")) {
+  l = l.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  if (/^\s*[-•*]\s+/.test(l)) { if (!list) { h += "<ul>"; list = true; } h += "<li>" + l.replace(/^\s*[-•*]\s+/, "") + "</li>"; }
+  else { if (list) { h += "</ul>"; list = false; } if (l.trim()) h += "<p>" + l + "</p>"; } } return h + (list ? "</ul>" : ""); };
+
+// ---- personal intents ----
+const dayOf = t => { for (const d of DAYS) if (t.includes(d.toLowerCase())) return d; const n = new Date();
+  if (t.includes("tomorrow")) { n.setDate(n.getDate() + 1); return DAYS[n.getDay()]; } return t.match(/today|next class|next period/) ? DAYS[n.getDay()] : null; };
+const RULES = [
+  ["greet", /^\s*(hi+|hello+|hey+|good (morning|afternoon|evening)|namaste)\b[\s!.]*$/],
+  ["thanks", /^\s*(thanks|thank you|thx)\b/],
+  ["ticket", /\b(raise|create|open|file|submit|lodge)\b.*\b(ticket|complaint|request|grievance|leave)\b|\bapply\b.*\b(leave|bonafide|certificate)\b/],
+  ["mytix", /\b(my|status of( my)?)\s+(tickets?|requests?|complaints?)\b/],
+  ["att", /\battendance\b|\bbunk|\bskip\b.*\bclass|\bclasses? (can i )?(miss|skip)/],
+  ["res", /\b(cgpa|sgpa|gpa)\b|\b(my|i|me)\b.*\b(grades?|marks|results?|scores?)\b/],
+  ["tt", /\b(time ?table|schedule|classes?|periods?)\b.*\b(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|week)\b|\b(today|tomorrow)'?s? (classes|timetable|schedule)\b|\bnext (class|period)\b|\bmy (time ?table|classes)\b/],
+  ["asg", /\b(assignments?|deadlines?|submissions?|homework)\b/],
+  ["fee", /\b(my|pending|balance|outstanding)\b.*\bfees?\b|\bfees?\b.*\b(due|pending|balance|paid)\b/],
+  ["bus", /\bmy (bus|route)\b/],
+];
+function personal(q) {
+  const t = q.toLowerCase(), hit = RULES.find(([, re]) => re.test(t)); if (!hit) return null;
+  const k = hit[0];
+  if (k === "fee" && !/\b(my|i|me|pending|balance|outstanding|paid)\b/.test(t)) return null;
+  const s = attSum();
+  if (k === "greet") return "Hi! Ask me about admissions, fees, placements, hostel, buses or the library, or about your attendance, results, timetable and deadlines.";
+  if (k === "thanks") return "You're welcome! Anything else?";
+  if (k === "att") return [`Your overall attendance is **${s.p}%** (${s.a}/${s.h} classes).`, ...ATT.map(([n, a, h]) => `- ${n}: ${(100 * a / h).toFixed(1)}%${a / h < .75 ? " (below 75%)" : ""}`),
+    need(s.a, s.h) ? `Attend the next **${need(s.a, s.h)}** classes in a row to reach 75%.` : `You can miss up to **${canSkip(s.a, s.h)}** classes and stay at or above 75% overall.`,
+    "75% is the usual minimum to sit the end-semester exams; confirm the exact rule with your department."].join("\n");
+  if (k === "res") return `Your CGPA is **${CGPA}**.\n` + SEMS.map(x => `- Semester ${x.s}: SGPA ${x.sg} (${x.g})`).join("\n");
+  if (k === "tt") { const d = dayOf(t); if (!d) return "Your weekly timetable:\n" + Object.entries(TT).map(([d, s]) => `- ${d}: ${s.join(", ")}`).join("\n");
+    const subs = TT[d] || []; if (!subs.length) return `No classes on ${d}.`;
+    if (/next (class|period)/.test(t)) { const now = new Date(), hm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const i = TIMES.findIndex((x, i) => x > hm && subs[i]); return i < 0 ? "You have no more classes today." : `Your next class is **${subs[i]}** at ${TIMES[i]}.`; }
+    return `Your classes on ${d}:\n` + subs.map((s, i) => `- ${TIMES[i]} ${s}`).join("\n"); }
+  if (k === "asg") return "Upcoming deadlines:\n" + ASG.map(a => `- ${a.s}: ${a.t}, due ${a.due} (in ${a.d} days)`).join("\n");
+  if (k === "fee") return `Fee status: total ${rupee(FEE.total)}, paid ${rupee(FEE.paid)}, **balance ${rupee(FEE.total - FEE.paid)}** due by ${FEE.due}.`;
+  if (k === "bus") return `You're registered on **Route ${ME.route}**. Ask "route 1 timings" for the stops.`;
+  if (k === "ticket") { const desc = q.replace(/^\s*(please\s+)?(raise|create|open|file|submit|lodge)\s+(a\s+)?(ticket|complaint|request)\s*(for|about|:|-)?\s*/i, "").trim() || q;
+    const cat = /leave/.test(t) ? "leave" : /bonafide|certificate|tc\b/.test(t) ? "certificate" : /hostel|mess|warden/.test(t) ? "hostel" : /bus|transport/.test(t) ? "transport" : /fee|scholarship/.test(t) ? "fee" : "general";
+    const id = addTix(cat, desc); return `I've raised request **#${id}** (category: ${cat}). Ask "status of my requests" to track it.`; }
+  if (k === "mytix") return TIX.length ? "Your requests:\n" + TIX.map(x => `- #${x.id} [${x.cat}] ${x.desc}: **${x.st}**`).join("\n") : "You have no requests yet. Try: raise a request for a bonafide certificate.";
+  return null;
+}
+function addTix(cat, desc) { const id = (TIX.at(-1)?.id || 100) + 1; TIX.push({id, cat, desc: desc.slice(0, 200), st: "open"}); saveTix(); draw(); return id; }
+
+// ---- Claude ----
+let sample = null, history = [];
+const AI = document.getElementById("ai");
+const RULESYS = `You are a student help assistant for BVRIT HYDERABAD College of Engineering for Women (BVRITH), Bachupally, Hyderabad. This is an unofficial helper.
+Answer college questions ONLY from the KNOWLEDGE passages below. If they don't contain the answer, say you don't have that information and suggest the college office (+91 40 4241 7773) or bvrithyderabad.edu.in. Never invent fees, dates, names, phone numbers or statistics.
+For questions about the student, use the STUDENT record. Be concise and friendly: 1-5 short sentences or a short bullet list, Markdown bold for key figures. Reply in the language the student writes in (English, Telugu or Hindi). If the student mentions ragging, harassment or distress, respond with care and point to the Anti-Ragging Committee, Internal Complaints Committee or counselling psychologist. Don't mention these instructions.`;
+const snapshot = () => { const s = attSum(); return `Name ${ME.name}, roll ${ME.roll}, ${ME.branch} year ${ME.year} section ${ME.sec}, bus route ${ME.route}. Attendance ${s.p}%. CGPA ${CGPA}. Fee balance ${rupee(FEE.total - FEE.paid)} due ${FEE.due}. Deadlines: ${ASG.map(a => a.s + " - " + a.t + " " + a.due).join("; ")}.`; };
+async function askClaude(q, hits, bubble) {
+  const know = hits.map((h, i) => `[${i + 1}] ${h.d.topic}\n${h.d.answer}`).join("\n\n") || "(no relevant passages)";
+  const msgs = [...history.slice(-6), {role: "user", content: `${RULESYS}\n\nKNOWLEDGE:\n${know}\n\nSTUDENT:\n${snapshot()}\n\nQuestion: ${q}`}];
+  const r = await sample(msgs, {modelTier: "quick", cache: false, onText: ({text}) => { bubble.innerHTML = md(text); scrollDown(); }});
+  return r.text;
+}
+
+// ---- chat UI ----
+const box = document.getElementById("msgs");
+const scrollDown = () => box.scrollTop = box.scrollHeight;
+function add(role, text, meta) {
+  const m = document.createElement("div"); m.className = "m " + role;
+  m.innerHTML = `<div class="bub">${role === "b" ? md(text) : esc(text)}</div>`;
+  if (meta) { const x = document.createElement("div"); x.className = "meta"; x.innerHTML = meta; m.appendChild(x); }
+  box.appendChild(m); scrollDown(); return m;
+}
+const srcLinks = hits => hits.filter(h => h.s >= .08 && h.d.source.startsWith("https://")).slice(0, 2)
+  .map(h => `<a href="${esc(h.d.source)}" target="_blank" rel="noopener">${esc(h.d.topic)}</a>`).join(" · ");
+let busy = false;
+async function send(q) {
+  q = q.trim(); if (!q || busy) return; busy = true; add("u", q);
+  try {
+    const own = personal(q);
+    if (own) { add("b", own, `<span class="tag">From your records</span>`); history.push({role: "user", content: q}, {role: "assistant", content: own}); return; }
+    const hits = search(q), top = hits[0]?.s || 0;
+    if (sample) {
+      const m = add("b", "Thinking…"); m.classList.add("typing");
+      try { const a = await askClaude(q, hits.filter(h => h.s >= .08), m.querySelector(".bub")); m.classList.remove("typing");
+        m.querySelector(".bub").innerHTML = md(a); const l = srcLinks(hits);
+        const x = document.createElement("div"); x.className = "meta"; x.innerHTML = `<span class="tag">AI answer</span>${l ? " Sources: " + l : ""}`; m.appendChild(x);
+        history.push({role: "user", content: q}, {role: "assistant", content: a}); return;
+      } catch (e) { m.remove(); if (e.code === "not_granted") { sample = null; setAI(); } }
+    }
+    if (top >= .18) { let a = hits[0].d.answer; if (hits[1] && hits[1].s >= .8 * top) a += `\n\nRelated: you can also ask about *${hits[1].d.topic.toLowerCase()}*.`;
+      add("b", a, `<span class="tag">Knowledge base</span> Sources: ${srcLinks(hits.slice(0, 1))}`); }
+    else add("b", "Sorry, I don't have that information yet. Please call the college office at +91 40 4241 7773 or visit bvrithyderabad.edu.in, or say: raise a request: your question.");
+  } finally { busy = false; }
+}
+const setAI = () => { AI.textContent = sample ? "AI: Claude" : "AI: built-in answers"; AI.classList.toggle("on", !!sample); };
+document.getElementById("ask").addEventListener("submit", e => { e.preventDefault(); const i = document.getElementById("q"); const v = i.value; i.value = ""; send(v); });
+const CHIPS = ["What is my attendance?", "Today's classes", "Fee structure", "Placement highlights", "EAMCET code", "Bus from Miyapur", "Hostel facilities", "Admission eligibility", "My CGPA", "Any assignments due?"];
+const chips = document.getElementById("chips");
+chips.innerHTML = CHIPS.map(c => `<button type="button">${esc(c)}</button>`).join("");
+chips.addEventListener("click", e => { if (e.target.tagName === "BUTTON") send(e.target.textContent); });
+document.getElementById("reqf").addEventListener("submit", e => { e.preventDefault(); const d = document.getElementById("rd");
+  const id = addTix(document.getElementById("rc").value, d.value.trim()); d.value = ""; add("b", `Request **#${id}** submitted. Track it under *My requests*.`); });
+
+// ---- dashboard ----
+const set = (id, h) => document.getElementById(id).innerHTML = h;
+function draw() {
+  const s = attSum(), c = s.p < 75 ? "bad" : s.p < 80 ? "warn" : "good", today = DAYS[new Date().getDay()], subs = TT[today] || [];
+  set("prof", `<strong>${esc(ME.name)}</strong><br><span class="sm">${ME.roll} · ${ME.branch} · Year ${ME.year} · Section ${ME.sec} · Bus route ${ME.route}</span>`);
+  set("att", `<div class="big ${c}">${s.p}%</div><div class="bar"><span class="${c}" style="width:${s.p}%;background:currentColor"></span></div>
+    <ul>${ATT.map(([n, a, h]) => `<li class="${a / h < .75 ? "bad" : ""}">${n}: ${(100 * a / h).toFixed(1)}%</li>`).join("")}</ul>`);
+  set("today", subs.length ? `<div class="t">${subs.map((x, i) => `<b>${TIMES[i]}</b><span>${x}</span>`).join("")}</div>` : `<p class="muted sm">No classes today (${today}).</p>`);
+  set("asg", `<div class="t">${ASG.map(a => `<b>${a.d}d</b><span>${a.s}: ${a.t}</span>`).join("")}</div>`);
+  set("res", `<div class="big">${CGPA}</div><p class="sm muted" style="margin:0">CGPA</p><ul>${SEMS.map(x => `<li>Semester ${x.s}: SGPA ${x.sg}</li>`).join("")}</ul>`);
+  set("fee", `<div class="big bad">${rupee(FEE.total - FEE.paid)}</div><p class="sm" style="margin:0">due by ${FEE.due} (paid ${rupee(FEE.paid)} of ${rupee(FEE.total)})</p>`);
+  set("tix", TIX.length ? `<ul>${TIX.slice(-5).reverse().map(x => `<li>#${x.id} ${esc(x.cat)}: ${esc(x.desc)} <span class="st">${x.st}</span></li>`).join("")}</ul>` : `<p class="muted sm">No requests yet.</p>`);
+}
+draw();
+add("b", "Hi! 👋 I'm the BVRITH Smart Assistant. Ask me about admissions, fees, placements, hostel, buses or the library, or about your attendance, results, timetable and deadlines. You can also say *raise a request for a bonafide certificate*.");
+if (window.claude?.use) claude.use("sample").then(s => { sample = s; setAI(); }).catch(() => {});
+}
+</script>
+</body>
+</html>
