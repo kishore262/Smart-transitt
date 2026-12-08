@@ -84,7 +84,7 @@ aside{display:grid;gap:12px;align-content:start}
     <div class="card"><h3 id="todayh">Today's classes</h3><div id="today"></div></div>
     <div class="card"><h3>This week</h3><div id="week"></div></div>
     <div class="card"><h3>Subjects and faculty</h3><div id="subj"></div></div>
-    <div class="card" id="plc"><h3>AI&amp;ML placements, 2023–27 batch</h3><div id="pl"></div></div>
+    <div class="card" id="plc"><h3>AI&amp;ML placements · final year (2023–27)</h3><div id="pl"></div></div>
     <div class="card"><h3>My requests</h3><div id="tix"></div>
       <form class="req" id="reqf"><select id="rc" aria-label="Category"><option>general</option><option>leave</option><option>certificate</option><option>academic</option><option>hostel</option><option>transport</option><option>fee</option></select>
       <input id="rd" required maxlength="500" placeholder="Describe your request" aria-label="Request"><button>Submit request</button></form>
@@ -233,7 +233,7 @@ function aimlPlacement(t) {
   if (/highest|top|maximum|max|best/.test(t)) return `The highest CSE (AI&ML) package is **${lpa(P.highest_package_lpa)}** from **${P.highest_package_company}**. Next: UBS ${lpa(16)} (2 offers) and OpenText ${lpa(15.5)} (2 offers).` + src;
   if (/average|avg|median|mean/.test(t)) return `Average package per salaried offer: **${lpa(P.average_package_per_offer_lpa)}**. Taking each placed student's best offer: average **${lpa(P.average_best_package_per_student_lpa)}**, median **${lpa(P.median_best_package_per_student_lpa)}**. Lowest offer: ${lpa(P.lowest_package_lpa)}.` + src;
   if (/compan|recruit|hired|which/.test(t)) return `Companies that made offers to CSE (AI&ML) students:\n` + P.companies.map(c => `- **${c.company}**: ${c.offers} offer${c.offers > 1 ? "s" : ""}, ${pkgs(c)}`).join("\n") + src;
-  return `**${P.students_placed} of ${P.eligible_students}** eligible CSE (AI&ML) students are placed (**${P.placed_percent}%**), with **${P.total_offers} offers** in total (${P.full_time_offers} full-time, ${P.internship_offers} internships). ${P.students_with_multiple_offers} students have more than one offer. Highest package: **${lpa(P.highest_package_lpa)}** (${P.highest_package_company}); median best offer per student: ${lpa(P.median_best_package_per_student_lpa)}.` + src;
+  return `**${P.students_placed} of ${P.eligible_students}** eligible final-year CSE (AI&ML) students (2023–27 batch) are placed (**${P.placed_percent}%**), with **${P.total_offers} offers** in total (${P.full_time_offers} full-time, ${P.internship_offers} internships). ${P.students_with_multiple_offers} students have more than one offer. Highest package: **${lpa(P.highest_package_lpa)}** (${P.highest_package_company}); median best offer per student: ${lpa(P.median_best_package_per_student_lpa)}.` + src;
 }
 function addTix(cat, desc) { const id = (TIX.at(-1)?.id || 100) + 1; TIX.push({id, cat, desc: desc.slice(0, 200), st: "open"}); saveTix(); draw(); return id; }
 
