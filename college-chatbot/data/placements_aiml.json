@@ -1,0 +1,162 @@
+{
+  "department": "CSE (AI&ML)",
+  "batch": "2023-2027 (IV B.Tech in AY 2026-27)",
+  "source": "Department placement sheet (Placed_Data_Updated.xlsx), shared by the department",
+  "as_of": "2026-12-07",
+  "eligible_students": 65,
+  "students_placed": 35,
+  "placed_percent": 53.8,
+  "total_offers": 56,
+  "full_time_offers": 54,
+  "internship_offers": 2,
+  "students_with_multiple_offers": 16,
+  "highest_package_lpa": 16.34,
+  "highest_package_company": "HSBC",
+  "lowest_package_lpa": 3.6,
+  "average_package_per_offer_lpa": 6.66,
+  "average_best_package_per_student_lpa": 7.41,
+  "median_best_package_per_student_lpa": 5.75,
+  "students_by_best_package": {
+    "16 LPA and above": 3,
+    "10 to 15.9 LPA": 7,
+    "6 to 9.9 LPA": 5,
+    "below 6 LPA": 20
+  },
+  "offers_by_month": {
+    "2026-08": 4,
+    "2026-09": 11,
+    "2026-10": 24,
+    "2026-11": 15,
+    "2026-12": 2
+  },
+  "companies": [
+    {
+      "company": "Capgemini",
+      "offers": 21,
+      "package_lpa": [
+        4.25,
+        5.75,
+        7.5,
+        11
+      ],
+      "stipend": [],
+      "drive_months": [
+        "Oct 2026"
+      ]
+    },
+    {
+      "company": "Infosys SE",
+      "offers": 15,
+      "package_lpa": [
+        3.6
+      ],
+      "stipend": [],
+      "drive_months": [
+        "Nov 2026"
+      ]
+    },
+    {
+      "company": "Infosys DSE",
+      "offers": 5,
+      "package_lpa": [
+        7
+      ],
+      "stipend": [],
+      "drive_months": [
+        "Sep 2026"
+      ]
+    },
+    {
+      "company": "Infosys SP L1",
+      "offers": 4,
+      "package_lpa": [
+        11
+      ],
+      "stipend": [],
+      "drive_months": [
+        "Sep 2026"
+      ]
+    },
+    {
+      "company": "KPIT",
+      "offers": 3,
+      "package_lpa": [
+        4.5
+      ],
+      "stipend": [],
+      "drive_months": [
+        "Oct 2026"
+      ]
+    },
+    {
+      "company": "UBS",
+      "offers": 2,
+      "package_lpa": [
+        16
+      ],
+      "stipend": [],
+      "drive_months": [
+        "Aug 2026"
+      ]
+    },
+    {
+      "company": "OpenText",
+      "offers": 2,
+      "package_lpa": [
+        15.5
+      ],
+      "stipend": [],
+      "drive_months": [
+        "Aug 2026"
+      ]
+    },
+    {
+      "company": "HSBC",
+      "offers": 1,
+      "package_lpa": [
+        16.34
+      ],
+      "stipend": [],
+      "drive_months": [
+        "Sep 2026"
+      ]
+    },
+    {
+      "company": "Providence",
+      "offers": 1,
+      "package_lpa": [
+        9.5
+      ],
+      "stipend": [],
+      "drive_months": [
+        "Sep 2026"
+      ]
+    },
+    {
+      "company": "State Street",
+      "offers": 1,
+      "package_lpa": [],
+      "stipend": [
+        "30k per month"
+      ],
+      "drive_months": [
+        "Dec 2026"
+      ]
+    },
+    {
+      "company": "Being Zero (BZ)",
+      "offers": 1,
+      "package_lpa": [],
+      "stipend": [
+        "20k per month"
+      ],
+      "drive_months": [
+        "Dec 2026"
+      ]
+    }
+  ],
+  "notes": [
+    "Packages are in lakhs per annum (LPA). Internship offers paid monthly (State Street, Being Zero) are counted as offers but left out of LPA averages.",
+    "Figures are per the department sheet as of the date above; they change as drives continue."
+  ]
+}

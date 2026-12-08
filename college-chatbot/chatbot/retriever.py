@@ -46,6 +46,7 @@ def tokenize(text: str) -> list[str]:
 
 
 TITLE_WEIGHT = 0.35  # share of the score from the title field
+SHORT_WEB_WORDS = 30  # crawled passages shorter than this are scored down proportionally
 
 
 @dataclass
@@ -101,6 +102,8 @@ class Retriever:
             body = sum(w * vec.get(t, 0.0) for t, w in q.items())
             title = sum(w * tvec.get(t, 0.0) for t, w in q.items())
             s = TITLE_WEIGHT * title + (1 - TITLE_WEIGHT) * body
+            if doc.kind == "web":  # a 5-word link label shouldn't outrank real content
+                s *= min(1.0, len(doc.answer.split()) / SHORT_WEB_WORDS)
             if s > 0:
                 hits.append(Hit(doc, s))
         hits.sort(key=lambda h: h.score, reverse=True)

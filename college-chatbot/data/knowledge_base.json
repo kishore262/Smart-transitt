@@ -338,7 +338,9 @@
         "placement statistics",
         "which companies come for recruitment",
         "top recruiters",
-        "average package"
+        "average package",
+        "placement highlights",
+        "placement record of the college"
       ],
       "keywords": [
         "placement",
@@ -354,7 +356,11 @@
         "jobs",
         "offers",
         "hiring",
-        "highest"
+        "highest",
+        "highlights",
+        "statistics",
+        "stats",
+        "record"
       ],
       "answer": "2022-2026 batch: 690 offers (CSE 285, IT 146, ECE 105, CSE-AIML 85, EEE 69). Top offers include Google ₹59 LPA, Adobe ₹53.35 LPA, Amazon up to ₹46 LPA, Cisco ₹26.66 LPA, Optum ₹19.21 LPA, HSBC ₹16.43 LPA and Darwinbox ₹16.3 LPA. Mass recruiters include Infosys, Capgemini, Cognizant, LTIMindtree, HCLTech and Accenture. In the 2020-2024 batch, Microsoft offered ₹52 LPA and Amazon SDE ₹48.6 LPA. Placements are run by the central Training and Placement (TAP) Cell of Sri Vishnu Educational Society.",
       "source": "https://bvrithyderabad.edu.in/placements/placement-details/"

@@ -16,7 +16,9 @@ kb = json.loads((data / "knowledge_base.json").read_text(encoding="utf-8"))
 kb_js = json.dumps(kb, ensure_ascii=False).replace("<", "\\u003c")
 tt = json.loads((data / "timetables.json").read_text(encoding="utf-8"))
 tt_js = json.dumps(tt, ensure_ascii=False).replace("<", "\\u003c")
-page = (here / "template.html").read_text(encoding="utf-8").replace("/*KB*/", kb_js).replace("/*TT*/", tt_js)
+pl = json.loads((data / "placements_aiml.json").read_text(encoding="utf-8"))
+pl_js = json.dumps(pl, ensure_ascii=False).replace("<", "\\u003c")
+page = (here / "template.html").read_text(encoding="utf-8").replace("/*KB*/", kb_js).replace("/*TT*/", tt_js).replace("/*PL*/", pl_js)
 (here / "index.html").write_text(page, encoding="utf-8")
 
 src = data / "site_corpus.json"
