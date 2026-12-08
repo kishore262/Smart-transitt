@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}BVRITH Smart Assistant{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+  {% if user %}
+  <header class="topbar">
+    <div class="brand"><span class="logo">B</span> BVRITH Smart Assistant</div>
+    <div class="who">
+      <span class="pill {{ 'ok' if llm else 'muted' }}" title="Answer engine">{{ 'AI: Claude' if llm else 'AI: offline mode' }}</span>
+      <span>{{ user['name'] }}{% if user['role'] == 'student' %} · {{ user['username'] }}{% endif %}</span>
+      <a href="{{ url_for('logout') }}">Log out</a>
+    </div>
+  </header>
+  {% endif %}
+  {% block content %}{% endblock %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

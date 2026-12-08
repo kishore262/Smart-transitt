@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="layout">
+  <section class="dash" id="dash">
+    <div class="card" id="c-profile"><h3>Profile</h3><div class="body">Loading…</div></div>
+    <div class="card" id="c-att"><h3>Attendance</h3><div class="body"></div></div>
+    <div class="card" id="c-today"><h3>Today's classes</h3><div class="body"></div></div>
+    <div class="card" id="c-asg"><h3>Upcoming deadlines</h3><div class="body"></div></div>
+    <div class="card" id="c-res"><h3>Results</h3><div class="body"></div></div>
+    <div class="card" id="c-fee"><h3>Fees</h3><div class="body"></div></div>
+    <div class="card" id="c-notice"><h3>Notices</h3><div class="body"></div></div>
+    <div class="card" id="c-tickets"><h3>My requests</h3><div class="body"></div>
+      <form id="ticket-form" class="ticket-form">
+        <select name="category">
+          <option value="general">General</option><option value="leave">Leave</option>
+          <option value="certificate">Certificate</option><option value="academic">Academic</option>
+          <option value="hostel">Hostel</option><option value="transport">Transport</option>
+          <option value="fee">Fee</option><option value="grievance">Grievance</option>
+        </select>
+        <input name="description" placeholder="Describe your request" required maxlength="2000">
+        <button>Submit</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="chat">
+    <div class="messages" id="messages" aria-live="polite"></div>
+    <div class="chips" id="chips">
+      <button>What is my attendance?</button><button>Today's classes</button>
+      <button>Any assignments due?</button><button>Fee structure</button>
+      <button>Placement highlights</button><button>Bus routes</button>
+      <button>Hostel facilities</button><button>EAMCET code</button>
+    </div>
+    <form class="composer" id="composer">
+      <input id="msg" autocomplete="off" placeholder="Ask anything about BVRITH or your academics…" maxlength="1000">
+      <button type="submit">Send</button>
+    </form>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>window.STUDENT_NAME = {{ user['name'].split()[0] | tojson }};</script>
+<script src="{{ url_for('static', filename='common.js') }}"></script>
+<script src="{{ url_for('static', filename='student.js') }}"></script>
+{% endblock %}

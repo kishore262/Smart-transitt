@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="admin">
+  <section class="stats" id="stats"></section>
+  <div class="admin-grid">
+    <div class="card wide"><h3>Student requests</h3><div class="body" id="tickets"></div></div>
+    <div class="card"><h3>Unanswered / unhelpful questions</h3>
+      <p class="muted small">Teach the bot: click a question to add an FAQ answer for it.</p>
+      <div class="body" id="unanswered"></div></div>
+    <div class="card"><h3>Add FAQ to knowledge base</h3>
+      <form id="faq-form" class="stack">
+        <input type="hidden" name="resolve_id">
+        <input name="question" placeholder="Question" required>
+        <input name="topic" placeholder="Topic (optional)">
+        <input name="keywords" placeholder="Keywords, comma separated (optional)">
+        <textarea name="answer" rows="4" placeholder="Answer" required></textarea>
+        <button>Add FAQ</button>
+      </form>
+      <div class="body" id="faqs"></div></div>
+    <div class="card"><h3>Post notice</h3>
+      <form id="notice-form" class="stack">
+        <input name="title" placeholder="Title" required>
+        <textarea name="body" rows="3" placeholder="Notice text" required></textarea>
+        <button>Publish</button>
+      </form>
+      <div class="body" id="notices"></div></div>
+    <div class="card"><h3>Questions by intent</h3><div class="body" id="intents"></div></div>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='common.js') }}"></script>
+<script src="{{ url_for('static', filename='admin.js') }}"></script>
+{% endblock %}

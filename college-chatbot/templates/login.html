@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block bodyclass %}login-body{% endblock %}
+{% block content %}
+<main class="login-card">
+  <div class="logo big">B</div>
+  <h1>BVRITH Smart Assistant</h1>
+  <p class="sub">AI-powered help desk for students of BVRIT HYDERABAD College of Engineering for Women</p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post">
+    <label>Roll number <input name="username" required autofocus placeholder="e.g. 23WH1A0501"></label>
+    <label>Password <input name="password" type="password" required></label>
+    <button type="submit">Sign in</button>
+  </form>
+  <p class="hint">Demo logins: student <code>23WH1A0501</code> / <code>student123</code>, admin <code>admin</code> / <code>admin123</code></p>
+</main>
+{% endblock %}
