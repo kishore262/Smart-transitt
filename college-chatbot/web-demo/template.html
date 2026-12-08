@@ -142,17 +142,18 @@ const course = (c, code) => { const k = String(code).toLowerCase();  // "Mini Pr
   return c.courses.find(x => x.code.toLowerCase() === k) || c.courses.find(x => k.startsWith(x.code.toLowerCase() + "/")); };
 const full = (c, code) => course(c, code)?.name || code;
 const fmt = t => { const [h, m] = t.split(":").map(Number); return `${(h + 11) % 12 + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+const mins = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 function dayPlan(c, day, alt) { // consecutive periods of the same subject merge into one block
   const codes = (alt ? c.alternate?.[day] : c.schedule[day]) || [], P = c.periods.filter(p => p.p), out = [];
   codes.forEach((code, i) => { const p = P[i], last = out.at(-1); if (!p || !code) return;
-    if (last && last.code === code && last.end === p.start) last.end = p.end; else out.push({code, start: p.start, end: p.end}); });  // never merge across lunch or a break
+    if (last && last.code === code && mins(p.start) - mins(last.end) <= 20) last.end = p.end; else out.push({code, start: p.start, end: p.end}); });  // merge over a short break, never over lunch
   return out;
 }
 const altCodes = (c, day) => { const main = c.schedule[day] || [];  // second-row subjects that differ from the main row
   return dayPlan(c, day, true).filter(b => !main.includes(b.code)).map(b => b.code); };
 const planText = (c, day) => { const main = dayPlan(c, day), alt = altCodes(c, day);
   let t = main.map(b => `- ${fmt(b.start)}–${fmt(b.end)}: **${b.code}**${full(c, b.code) !== b.code ? " (" + full(c, b.code) + ")" : ""}${course(c, b.code) ? ", " + course(c, b.code).faculty : ""}`).join("\n");
-  if (alt.length) t += `\n\nThe timetable also lists these ${day} classes: ${alt.join(", ")}. Check with your class teacher which applies.`;
+  if (alt.length) t += `\n\nWhen there's no placement training, the timetable's second row lists: ${alt.join(", ")}. Your class teacher will confirm which applies.`;
   return t; };
 let TIX = []; try { TIX = JSON.parse(localStorage.getItem("bvrith-demo-tix") || "[]"); } catch (e) {}
 const saveTix = () => { try { localStorage.setItem("bvrith-demo-tix", JSON.stringify(TIX)); } catch (e) {} };
@@ -209,7 +210,7 @@ function personal(q) {
     if (/next (class|period)|now/.test(t)) { const now = new Date(), hm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
       const plan = dayPlan(c, d), cur = plan.find(b => b.start <= hm && hm < b.end), nxt = plan.find(b => b.start > hm);
       const nm = x => full(c, x) !== x ? ` (${full(c, x)})` : "";
-      return (cur ? `Now: **${cur.code}**${nm(cur.code)} until ${fmt(cur.end)}.\n` : "") + (nxt ? `Next: **${nxt.code}**${nm(nxt.code)} at ${fmt(nxt.start)}${course(c, nxt.code) ? ", " + course(c, nxt.code).faculty : ""}.` : "No more classes today.") + (d === "Thursday" && c.alternate?.Thursday ? "\n\n(Thursday has two rows on the timetable; check with your class teacher.)" : ""); }
+      return (cur ? `Now: **${cur.code}**${nm(cur.code)} until ${fmt(cur.end)}.\n` : "") + (nxt ? `Next: **${nxt.code}**${nm(nxt.code)} at ${fmt(nxt.start)}${course(c, nxt.code) ? ", " + course(c, nxt.code).faculty : ""}.` : "No more classes today.") + (altCodes(c, d).length ? `\n\n(If there's no placement training today, the second row applies: ${altCodes(c, d).join(", ")}.)` : ""); }
     return `Your classes on ${d} (${c.room}):\n` + planText(c, d); }
   return null;
 }
@@ -300,7 +301,7 @@ function draw() {
     set("clsinfo", `Class teacher: <b>${esc(c.class_teacher)}</b><br>Room: ${esc(c.room)}<br><span class="muted">AY ${esc(c.academic_year)}, timetable from ${esc(c.with_effect_from)}</span>`);
     const plan = dayPlan(c, today);
     set("today", plan.length ? `<div class="t">${plan.map(b => `<b>${b.start}</b><span>${esc(b.code)}${course(c, b.code) ? ` <span class="muted">· ${esc(course(c, b.code).faculty.split(" / ")[0])}</span>` : ""}</span>`).join("")}</div>`
-      + (altCodes(c, today).length ? `<p class="sm muted">Also listed today: ${esc(altCodes(c, today).join(", "))}. Check with your class teacher.</p>` : "")
+      + (altCodes(c, today).length ? `<p class="sm muted">If there's no placement training: ${esc(altCodes(c, today).join(", "))}.</p>` : "")
       : `<p class="muted sm">No classes today (${today}).</p>`);
     set("week", weekGrid(c));
     set("subj", `<div class="t subj">${c.courses.map(x => `<b>${esc(x.code)}</b><span>${esc(x.name)}<br><span class="muted">${esc(x.faculty)}</span></span>`).join("")}</div>`);
