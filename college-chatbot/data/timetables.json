@@ -408,6 +408,143 @@
           "faculty": "Mr. S Raghavendra"
         }
       ]
+    },
+    {
+      "id": "aiml-4-2",
+      "branch": "CSE (AI&ML)",
+      "year": 4,
+      "semester": 2,
+      "section": null,
+      "academic_year": "2026-27",
+      "with_effect_from": "2026-11-23",
+      "room": "Pearl Block, Room 203",
+      "class_teacher": "Ms. V Indu",
+      "periods": [
+        {
+          "p": 1,
+          "start": "09:00",
+          "end": "10:00"
+        },
+        {
+          "break": "Break",
+          "start": "10:00",
+          "end": "10:20"
+        },
+        {
+          "p": 2,
+          "start": "10:20",
+          "end": "11:20"
+        },
+        {
+          "p": 3,
+          "start": "11:20",
+          "end": "12:20"
+        },
+        {
+          "break": "Lunch",
+          "start": "12:20",
+          "end": "13:10"
+        },
+        {
+          "p": 4,
+          "start": "13:10",
+          "end": "14:10"
+        },
+        {
+          "p": 5,
+          "start": "14:10",
+          "end": "15:10"
+        },
+        {
+          "break": "Break",
+          "start": "15:10",
+          "end": "15:20"
+        },
+        {
+          "p": 7,
+          "start": "15:20",
+          "end": "16:20"
+        }
+      ],
+      "schedule": {
+        "Monday": [
+          "PS-II",
+          "PS-II",
+          "PS-II",
+          "PS-II",
+          "PS-II",
+          "PS-II"
+        ],
+        "Tuesday": [
+          "PS-II",
+          "PS-II",
+          "PS-II",
+          "PS-II",
+          "PS-II",
+          "PS-II"
+        ],
+        "Wednesday": [
+          "PS-II",
+          "PS-II",
+          "PS-II",
+          "PS-II",
+          "PS-II",
+          "Coding"
+        ],
+        "Thursday": [
+          "PS-II",
+          "PS-II",
+          "PS-II",
+          "PS-II",
+          "PS-II",
+          "Coding"
+        ],
+        "Friday": [
+          "CAI",
+          "CAI",
+          "SNA",
+          "BPPE",
+          "BPPE",
+          "Lib/Sports"
+        ],
+        "Saturday": [
+          "BPPE",
+          "CAI",
+          "SNA",
+          "SNA",
+          "Placement",
+          "Placement"
+        ]
+      },
+      "notes": [
+        "Period 6 (3:10-3:20 PM) is a break on this timetable; the last period (numbered 7) is 3:20-4:20 PM."
+      ],
+      "courses": [
+        {
+          "code": "SNA",
+          "name": "Social Network Analysis",
+          "hours": 3,
+          "faculty": "Ms. V Indu"
+        },
+        {
+          "code": "CAI",
+          "name": "Conversational AI",
+          "hours": 3,
+          "faculty": "Ms. P Nikitha"
+        },
+        {
+          "code": "BPPE",
+          "name": "Basics of Power Plant Engineering",
+          "hours": 3,
+          "faculty": "Mr. S Guruswamy"
+        },
+        {
+          "code": "PS-II",
+          "name": "Project Stage-II",
+          "hours": 22,
+          "faculty": "Dr M Pallavi / Dr. G Durga Bhavani"
+        }
+      ]
     }
   ]
 }

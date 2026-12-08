@@ -145,7 +145,7 @@ const fmt = t => { const [h, m] = t.split(":").map(Number); return `${(h + 11) %
 function dayPlan(c, day, alt) { // consecutive periods of the same subject merge into one block
   const codes = (alt ? c.alternate?.[day] : c.schedule[day]) || [], P = c.periods.filter(p => p.p), out = [];
   codes.forEach((code, i) => { const p = P[i], last = out.at(-1); if (!p || !code) return;
-    if (last && last.code === code) last.end = p.end; else out.push({code, start: p.start, end: p.end}); });
+    if (last && last.code === code && last.end === p.start) last.end = p.end; else out.push({code, start: p.start, end: p.end}); });  // never merge across lunch or a break
   return out;
 }
 const altCodes = (c, day) => { const main = c.schedule[day] || [];  // second-row subjects that differ from the main row
@@ -178,7 +178,7 @@ const RULES = [
   ["room", /\b(my|our) (class ?room|room)\b|\bwhich room\b|\broom (no|number)\b/],
   ["who", /\b(who|which (faculty|teacher|sir|madam|mam))\b.*\b(teach|teaches|teaching|takes|taking|handles?|faculty)\b|\bfaculty (of|for)\b|\b(teacher|faculty) for\b/],
   ["subj", /\b(my|our|this sem(ester)?'?s?) (subjects|courses)\b|\bsubjects? (list|this sem)\b|\bwhat subjects\b/],
-  ["tt", /\b(time ?table|schedule|classes?|periods?|lectures?)\b.*\b(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|week|now)\b|\b(today|tomorrow)'?s? (classes|timetable|schedule)\b|\bnext (class|period)\b|\bmy (time ?table|classes|schedule)\b|^\s*time ?table\s*\??$/],
+  ["tt", /\b(time ?table|schedule|classes?|periods?|lectures?)\b.*\b(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|week|now)\b|\b(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday)'?s?\b.*\b(classes|class|time ?table|schedule|periods?|lectures?)\b|\b(what|anything|which)\b.*\b(on|for) (today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday)\b|\bnext (class|period)\b|\bmy (time ?table|classes|schedule)\b|^\s*time ?table\s*\??$/],
   ["personal", /\b(my|i|me|am i)\b.*\b(attendance|cgpa|sgpa|gpa|grades?|marks|results?|fees? (due|balance|pending))\b|\b(cgpa|sgpa)\b|\bbunk|\bskip\b.*\bclass/],
 ];
 const needClass = () => TTS.classes.length ? "Please choose your class in the **Your class** box first." : "No class timetables have been added yet.";
