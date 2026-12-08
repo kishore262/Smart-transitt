@@ -218,7 +218,8 @@
           "hours": 3,
           "faculty": "Ms. P Nikitha"
         }
-      ]
+      ],
+      "class_teacher_email": "spurthi.kalevar@bvrithyderabad.edu.in"
     },
     {
       "id": "aiml-2-2-B",
@@ -437,7 +438,8 @@
           "hours": 3,
           "faculty": "Ms. P Nikitha"
         }
-      ]
+      ],
+      "class_teacher_email": "anusha.p@bvrithyderabad.edu.in"
     },
     {
       "id": "aiml-3-2",
@@ -763,7 +765,8 @@
           "hours": 22,
           "faculty": "Dr M Pallavi / Dr. G Durga Bhavani"
         }
-      ]
+      ],
+      "class_teacher_email": "indu.v@bvrithyderabad.edu.in"
     }
   ]
 }
