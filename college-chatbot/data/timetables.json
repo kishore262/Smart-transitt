@@ -1,0 +1,58 @@
+{
+  "note": "Class timetables transcribed from timetables shared by the department. One entry per branch / year / semester / section.",
+  "classes": [
+    {
+      "id": "aiml-2-2-B",
+      "branch": "CSE (AI&ML)",
+      "year": 2,
+      "semester": 2,
+      "section": "B",
+      "academic_year": "2026-27",
+      "with_effect_from": "2026-12-07",
+      "room": "Pearl Block, Room 302",
+      "class_teacher": "Ms. P Anusha",
+      "periods": [
+        {"p": 1, "start": "09:00", "end": "10:00"},
+        {"break": "Break", "start": "10:00", "end": "10:15"},
+        {"p": 2, "start": "10:15", "end": "11:10"},
+        {"p": 3, "start": "11:10", "end": "12:00"},
+        {"p": 4, "start": "12:00", "end": "12:50"},
+        {"break": "Lunch", "start": "12:50", "end": "13:40"},
+        {"p": 5, "start": "13:40", "end": "14:30"},
+        {"p": 6, "start": "14:30", "end": "15:20"},
+        {"break": "Break", "start": "15:20", "end": "15:30"},
+        {"p": 7, "start": "15:30", "end": "16:20"}
+      ],
+      "schedule": {
+        "Monday":    ["DM", "CN", "OS Lab", "OS Lab", "NT", "AI", "AT"],
+        "Tuesday":   ["ADA", "OS", "AI Lab", "AI Lab", "NAASCOM Lab", "NAASCOM Lab", "NAASCOM Lab"],
+        "Wednesday": ["AI", "CN", "CN Lab", "CN Lab", "ADA", "DM", "IKS"],
+        "Thursday":  ["Placement Training", "Placement Training", "Placement Training", "Placement Training", "Placement Training", "Placement Training", "Placement Training"],
+        "Friday":    ["OS", "CN", "DM", "AI", "DV Lab", "DV Lab", "I&E"],
+        "Saturday":  ["NT", "OS", "I&E", "ADA", "Library/Sports/Minor", "Library/Sports/Minor", "Activity"]
+      },
+      "alternate": {
+        "Thursday": ["DM", "CN", "AI", "OS", "ADA", "NT", "IKS"]
+      },
+      "notes": [
+        "Thursday: the timetable shows Placement Training across the day and, in a second row, DM, CN, AI, OS, ADA, NT, IKS. Check with the class teacher which applies on a given Thursday."
+      ],
+      "courses": [
+        {"code": "ADA", "name": "Algorithmic Design and Analysis", "hours": 3, "faculty": "Ms. M Sudha Rani"},
+        {"code": "AI", "name": "Artificial Intelligence", "hours": 3, "faculty": "Ms. T Durga"},
+        {"code": "DM", "name": "Discrete Mathematics", "hours": 3, "faculty": "A Naga Kalyani"},
+        {"code": "CN", "name": "Computer Networks", "hours": 3, "faculty": "Dr N V Rajasekhar Reddy"},
+        {"code": "OS", "name": "Operating Systems", "hours": 3, "faculty": "Ms. P Anusha"},
+        {"code": "I&E", "name": "Innovation and Entrepreneurship", "hours": 2, "faculty": "Mr. S Raghavendra"},
+        {"code": "IKS", "name": "Indian Knowledge System", "hours": 2, "faculty": "Ms. V Asha"},
+        {"code": "NT", "name": "NAASCOM Theory", "hours": 2, "faculty": "Ms. P Nikitha"},
+        {"code": "AT", "name": "Aptitude Training", "hours": 1, "faculty": "Ms. Rachal Sharon"},
+        {"code": "AI Lab", "name": "Artificial Intelligence Lab", "hours": 2, "faculty": "Ms. T Durga / Dr G Durga Bhavani / Mr. N S Gangadhar"},
+        {"code": "CN Lab", "name": "Computer Networks Lab", "hours": 2, "faculty": "Ms. A Naga Kalyani / Ms. V Asha / Ms. V Anusha"},
+        {"code": "OS Lab", "name": "Operating Systems Lab", "hours": 2, "faculty": "Ms. P Anusha / Ms. B Shanmukha Priya / A Naga Kalyani"},
+        {"code": "DV Lab", "name": "Data Visualization (R / Power BI / Tableau)", "hours": 2, "faculty": "Dr. M Pallavi / Dr. B Durga Bhavani / Ms. V Tanuja"},
+        {"code": "NAASCOM Lab", "name": "NAASCOM Lab", "hours": 3, "faculty": "Ms. P Nikitha"}
+      ]
+    }
+  ]
+}

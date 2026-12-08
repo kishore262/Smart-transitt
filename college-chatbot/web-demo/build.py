@@ -14,8 +14,10 @@ from chatbot.engine import url_words, web_label  # noqa: E402  (same labels as t
 data = here.parent / "data"
 kb = json.loads((data / "knowledge_base.json").read_text(encoding="utf-8"))
 kb_js = json.dumps(kb, ensure_ascii=False).replace("<", "\\u003c")
-(here / "index.html").write_text((here / "template.html").read_text(encoding="utf-8").replace("/*KB*/", kb_js),
-                                 encoding="utf-8")
+tt = json.loads((data / "timetables.json").read_text(encoding="utf-8"))
+tt_js = json.dumps(tt, ensure_ascii=False).replace("<", "\\u003c")
+page = (here / "template.html").read_text(encoding="utf-8").replace("/*KB*/", kb_js).replace("/*TT*/", tt_js)
+(here / "index.html").write_text(page, encoding="utf-8")
 
 src = data / "site_corpus.json"
 if src.exists():
