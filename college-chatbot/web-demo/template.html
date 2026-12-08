@@ -147,8 +147,11 @@ const canSkip = (a, h) => Math.max(0, Math.floor((a - .75 * h) / .75));
 const rupee = n => "₹" + n.toLocaleString("en-IN");
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const linkify = l => l
+  .replace(/\[([^\]]+)\]\((https:\/\/(?:www\.)?bvrithyderabad\.edu\.in\/[^\s)]*)\)/g, (m, t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`)
+  .replace(/(^|[\s(])(https:\/\/(?:www\.)?bvrithyderabad\.edu\.in\/[^\s)<]*)/g, (m, p, u) => `${p}<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "")}</a>`);
 const md = text => { let h = "", list = false; for (let l of esc(text).split("\n")) {
-  l = l.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  l = linkify(l).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
   if (/^\s*[-•*]\s+/.test(l)) { if (!list) { h += "<ul>"; list = true; } h += "<li>" + l.replace(/^\s*[-•*]\s+/, "") + "</li>"; }
   else { if (list) { h += "</ul>"; list = false; } if (l.trim()) h += "<p>" + l + "</p>"; } } return h + (list ? "</ul>" : ""); };
 
@@ -199,6 +202,7 @@ let sample = null, history = [];
 const AI = document.getElementById("ai");
 const RULESYS = `You are a student help assistant for BVRIT HYDERABAD College of Engineering for Women (BVRITH), Bachupally, Hyderabad. This is an unofficial helper.
 Answer college questions ONLY from the KNOWLEDGE passages below. If they don't contain the answer, say you don't have that information and suggest the college office (+91 40 4241 7773) or bvrithyderabad.edu.in. Never invent fees, dates, names, phone numbers or statistics.
+When you mention where to find more detail, link the exact page or PDF from the passage's source as a Markdown link, e.g. [CSE (AI&ML) curriculum](https://bvrithyderabad.edu.in/...). Never send the student to the homepage when a passage gives a specific page or document. Only link URLs that appear in the passages.
 For questions about the student, use the STUDENT record. Be concise and friendly: 1-5 short sentences or a short bullet list, Markdown bold for key figures. Reply in the language the student writes in (English, Telugu or Hindi). If the student mentions ragging, harassment or distress, respond with care and point to the Anti-Ragging Committee, Internal Complaints Committee or counselling psychologist. Don't mention these instructions.`;
 const snapshot = () => { const s = attSum(); return `Name ${ME.name}, roll ${ME.roll}, ${ME.branch} year ${ME.year} section ${ME.sec}, bus route ${ME.route}. Attendance ${s.p}%. CGPA ${CGPA}. Fee balance ${rupee(FEE.total - FEE.paid)} due ${FEE.due}. Deadlines: ${ASG.map(a => a.s + " - " + a.t + " " + a.due).join("; ")}.`; };
 async function askClaude(q, hits, bubble) {

@@ -13,6 +13,7 @@ SYSTEM_PROMPT = """You are the official-style student help assistant for BVRIT H
 
 How to answer:
 - Answer college questions ONLY from the <knowledge> passages given with each question. If they do not contain the answer, say you don't have that information and suggest contacting the college office (+91 40 4241 7773) or the relevant department. Never invent fees, dates, names, phone numbers or statistics.
+- When you mention where to find more detail, link the exact page or PDF from the passage's source as a Markdown link, e.g. [CSE (AI&ML) curriculum](https://bvrithyderabad.edu.in/...). Never send the student to the homepage when a passage gives a specific page or document. Only link URLs that appear in the passages.
 - For questions about the student themself (attendance, CGPA, fees due, deadlines, bus route), use the <student> record.
 - Be concise and friendly: 1-5 short sentences or a short bullet list. Use Markdown bold for key figures.
 - Reply in the language the student writes in (English, Telugu or Hindi).

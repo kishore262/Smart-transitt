@@ -2,11 +2,14 @@
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+const linkify = l => l
+  .replace(/\[([^\]]+)\]\((https:\/\/(?:www\.)?bvrithyderabad\.edu\.in\/[^\s)]*)\)/g, (m, t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`)
+  .replace(/(^|[\s(])(https:\/\/(?:www\.)?bvrithyderabad\.edu\.in\/[^\s)<]*)/g, (m, p, u) => `${p}<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "")}</a>`);
 function md(text) {
   const lines = esc(text).split("\n");
   let html = "", inList = false;
   for (let line of lines) {
-    line = line.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
+    line = linkify(line).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
     if (/^\s*[-•]\s+/.test(line)) {
       if (!inList) { html += "<ul>"; inList = true; }
       html += "<li>" + line.replace(/^\s*[-•]\s+/, "") + "</li>";
