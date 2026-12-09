@@ -1,0 +1,9 @@
+{
+  "name": "bvrith-smart-assistant",
+  "private": true,
+  "type": "module",
+  "description": "Static chatbot page plus one Vercel serverless function (api/chat.js) for Claude answers.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0"
+  }
+}

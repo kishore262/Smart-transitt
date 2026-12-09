@@ -1,60 +1,68 @@
 # Deploying the BVRITH Smart Assistant to Vercel
 
-The `web-demo/` folder is a **static site** (one `index.html` plus `corpus.json`).
-It needs no server and no build step, so Vercel hosts it for free.
+This folder is the whole site:
 
-## What works on Vercel vs. in the Claude artifact
+- `index.html` + `corpus.json`: the chatbot page (static files)
+- `api/chat.js`: one serverless function that asks Claude, using your API key
 
-| | Claude artifact page | Vercel (this deploy) |
-|---|---|---|
-| College Q&A, timetables, placements, request emails | ✅ | ✅ |
-| Answer engine | Claude writes the answers | **Built-in search** (offline). The badge shows "AI: built-in answers". |
-
-Claude-written answers use `window.claude`, which only exists inside the Claude
-app. On Vercel the page automatically falls back to its built-in search, which
-still answers every question (college website, timetables, placements). To get
-real AI answers on Vercel too, see "Optional: real AI answers" below.
-
-## One-time setup
+## 1. Import the project (one time)
 
 1. Go to <https://vercel.com> and sign in with your **GitHub** account.
-2. Click **Add New… → Project**, then **Import** the `kishore262/smart-transitt` repo.
-3. In the import screen set:
+2. **Add New… → Project**, then **Import** `kishore262/smart-transitt`.
+3. On the configure screen:
    - **Root Directory**: click *Edit* and choose `college-chatbot/web-demo`
    - **Framework Preset**: `Other`
-   - **Build Command**: leave empty
-   - **Output Directory**: leave empty
-4. Under **Production Branch**, pick the branch that has this code.
-   It is currently on `claude/bold-ramanujan-ibeiek`. (Or merge it to `main`
-   first and use `main` — see below.)
-5. Click **Deploy**. After about a minute you get a public URL like
-   `https://smart-transitt.vercel.app`.
+   - **Build Command** and **Output Directory**: leave empty
+4. Open **Environment Variables** and add:
 
-Every later `git push` to that branch redeploys automatically.
+   | Name | Value |
+   |---|---|
+   | `ANTHROPIC_API_KEY` | your key from <https://console.anthropic.com> → API Keys |
 
-## Using `main` as the production branch (recommended)
+5. Click **Deploy**.
 
-Vercel's default production branch is `main`. To deploy from `main`:
+## 2. Deploy from this branch
 
-```bash
-git checkout main
-git merge claude/bold-ramanujan-ibeiek
-git push origin main
-```
+The code is on the branch `claude/bold-ramanujan-ibeiek`, not `main`. Vercel's first deploy uses
+`main`, which doesn't have this folder, so that first deploy may fail. That's expected:
 
-Then in Vercel set Production Branch to `main`.
+1. In the project, open **Settings → Environments → Production** (older layouts: **Settings → Git**)
+   and set the production **branch** to `claude/bold-ramanujan-ibeiek`.
+2. Open **Deployments**, choose **Create Deployment** (or redeploy) and pick that branch.
 
-## Optional: real AI answers on Vercel
+You get a public URL like `https://smart-transitt.vercel.app`. After that, every push to the
+branch redeploys automatically.
 
-To have Claude write the answers on the Vercel site (natural language, and
-Telugu/Hindi replies), the page would call a small serverless function that
-holds your Anthropic API key. This costs money per question and needs the key
-stored in Vercel's environment variables. Ask and this can be added as an
-`api/` function.
+## How the AI works on the site
+
+- The page asks `/api/chat`. The function adds the system instructions, calls Claude
+  (`claude-opus-5-5`, low effort, with automatic fallback if a safety check declines) and returns the answer.
+- **The API key never reaches the browser.** It lives only in Vercel's environment variables.
+- **Without a key** (or if the key is wrong, the AI is busy, or a visitor asks too many questions),
+  the page quietly uses its built-in search instead, and the badge shows "AI: built-in answers".
+- Timetable, class-teacher, room and placement questions are always answered from the page's own
+  data, without calling Claude, so they cost nothing.
+
+## Cost and limits
+
+Each AI answer costs roughly **US$0.02–0.03** (about ₹2) with `claude-opus-5-5`; 1,000 questions
+is about US$20–30. To stay in control:
+
+- Set a **monthly spend limit** in the Anthropic Console (Settings → Limits).
+- Each visitor is limited to **20 AI questions per 10 minutes**. Change it with the env var
+  `CHATBOT_RATE_LIMIT`.
+- To use a different model, set `CHATBOT_MODEL` (for example `claude-haiku-5-5`, which is much
+  cheaper but gives simpler answers).
+
+After changing an environment variable, redeploy for it to take effect.
+
+## Updating the content
+
+Edit `template.html` or the data in `../data/`, then run `python build.py` here. It rebuilds
+`index.html`, `corpus.json` and `api/prompt.js`. Commit and push, and Vercel redeploys.
 
 ## The full Flask app
 
-The app in the parent folder (`app.py`, logins, admin panel, SQLite) is **not**
-suited to Vercel, which runs stateless serverless functions with no persistent
-database. Host it on a platform with a long-running server and disk, such as
-Render, Railway or PythonAnywhere, instead.
+The app in the parent folder (`app.py`, logins, admin panel, SQLite) is **not** suited to Vercel,
+whose serverless functions keep no database between requests. Host it on a platform with a
+long-running server and disk, such as Render, Railway or PythonAnywhere.

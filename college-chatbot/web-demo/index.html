@@ -253,7 +253,7 @@ function aimlPlacement(t) {
 }
 
 // ---- Claude ----
-let sample = null, history = [];
+let sample = null, remoteAI = false, history = [];  // remoteAI: the site's own /api/chat (Vercel) has a key
 const AI = document.getElementById("ai");
 const RULESYS = `You are a student help assistant for BVRIT HYDERABAD College of Engineering for Women (BVRITH), Bachupally, Hyderabad. This is an unofficial helper.
 Answer college questions ONLY from the KNOWLEDGE passages below. If they don't contain the answer, say you don't have that information and suggest the college office (+91 40 4241 7773) or bvrithyderabad.edu.in. Never invent fees, dates, names, phone numbers or statistics.
@@ -268,6 +268,13 @@ CSE (AI&ML) placements (${PL.batch}, as of ${PL.as_of}, department sheet): ${PL.
 Today is ${DAYS[new Date().getDay()]}, time ${new Date().toTimeString().slice(0, 5)}.`; };
 async function askClaude(q, hits, bubble) {
   const know = hits.map((h, i) => `[${i + 1}] ${h.d.topic} (${h.d.source})\n${h.d.answer}`).join("\n\n") || "(no relevant passages)";
+  if (!sample) {  // hosted site: ask the server, which holds the API key and the same instructions
+    const r = await fetch("api/chat", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({question: q, knowledge: know, context: snapshot(), history: history.slice(-6)})});
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok || !data.text) throw Object.assign(new Error(data.error || "no answer"), {code: r.status === 503 ? "not_granted" : "failed"});
+    return data.text;
+  }
   const msgs = [...history.slice(-6), {role: "user", content: `${RULESYS}\n\nKNOWLEDGE:\n${know}\n\nCLASS:\n${snapshot()}\n\nQuestion: ${q}`}];
   const r = await sample(msgs, {modelTier: "quick", cache: false, onText: ({text}) => { bubble.innerHTML = md(text); scrollDown(); }});
   return r.text;
@@ -292,13 +299,13 @@ async function send(q) {
     if (own) { add("b", own, `<span class="tag">From your timetable</span>`); history.push({role: "user", content: q}, {role: "assistant", content: own}); return; }
     const cur = search(q, "curated", 3), web = search(q, "web", 4), ct = cur[0]?.s || 0, wt = web[0]?.s || 0;
     const ctx = cur.concat(web).filter(h => h.s >= .08).sort((a, b) => b.s - a.s).slice(0, 6);
-    if (sample) {
+    if (sample || remoteAI) {
       const m = add("b", "Thinking…"); m.classList.add("typing");
       try { const a = await askClaude(q, ctx, m.querySelector(".bub")); m.classList.remove("typing");
         m.querySelector(".bub").innerHTML = md(a); const l = srcLinks(ctx);
         const x = document.createElement("div"); x.className = "meta"; x.innerHTML = `<span class="tag">AI answer</span>${l ? " Sources: " + l : ""}`; m.appendChild(x);
         history.push({role: "user", content: q}, {role: "assistant", content: a}); return;
-      } catch (e) { m.remove(); if (e.code === "not_granted") { sample = null; setAI(); } }
+      } catch (e) { m.remove(); if (e.code === "not_granted") { sample = null; remoteAI = false; setAI(); } }
     }
     if (ct >= .18 && (wt < .2 || ct >= .75 * wt)) { let a = cur[0].d.answer; if (cur[1] && cur[1].s >= .8 * ct) a += `\n\nRelated: you can also ask about *${cur[1].d.topic.toLowerCase()}*.`;
       add("b", a, `<span class="tag">Knowledge base</span> Sources: ${srcLinks(cur.slice(0, 1).concat(wt >= .2 ? web.slice(0, 1) : []))}`); }
@@ -306,7 +313,7 @@ async function send(q) {
     else add("b", "Sorry, I couldn't find that on the college website. Please call the college office at +91 40 4241 7773 or visit bvrithyderabad.edu.in, or say: raise a request: your question.");
   } finally { busy = false; }
 }
-const setAI = () => { AI.textContent = sample ? "AI: Claude" : "AI: built-in answers"; AI.classList.toggle("on", !!sample); };
+const setAI = () => { const on = !!sample || remoteAI; AI.textContent = on ? "AI: Claude" : "AI: built-in answers"; AI.classList.toggle("on", on); };
 document.getElementById("ask").addEventListener("submit", e => { e.preventDefault(); const i = document.getElementById("q"); const v = i.value; i.value = ""; send(v); });
 const CHIPS = ["Today's classes", "Next class", "Tomorrow's timetable", "Who teaches OS?", "My class teacher", "Fee structure", "AIML placements", "AIML highest package", "EAMCET code", "Hostel facilities", "Bus from Miyapur"];
 const chips = document.getElementById("chips");
@@ -377,6 +384,8 @@ function draw() {
 draw();
 add("b", "Hi! 👋 I'm the BVRITH Smart Assistant. Pick your class on the right, then ask about **today's classes**, your **next class**, or **who teaches** a subject. You can also write a request (leave, bonafide…) to your class teacher. I can also answer anything from the college website: admissions, fees, placements, hostel, buses and more.");
 if (window.claude?.use) claude.use("sample").then(s => { sample = s; setAI(); }).catch(() => {});
+else if (location.protocol.startsWith("http")) fetch("api/chat").then(r => r.ok ? r.json() : null)  // hosted copy (e.g. Vercel)
+  .then(d => { remoteAI = !!d?.ai; setAI(); }).catch(() => {});
 }
 </script>
 </body>
