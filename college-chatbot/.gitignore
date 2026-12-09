@@ -4,4 +4,3 @@ instance/
 *.db
 .env
 .venv/
-web-demo/corpus.json
